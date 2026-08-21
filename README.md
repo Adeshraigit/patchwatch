@@ -42,7 +42,7 @@ Optional settings:
 PATCHWATCH_INTERVAL_MINUTES=60
 PATCHWATCH_MAX_HEAL_ATTEMPTS=2
 PATCHWATCH_BRIGHTDATA_BIN=brightdata
-PATCHWATCH_COLLECTOR_TIMEOUT_MS=120000
+PATCHWATCH_COLLECTOR_TIMEOUT_MS=900000
 PATCHWATCH_PORT=4173
 PATCHWATCH_DATA_FILE=/absolute/path/to/patchwatch-store.json
 PATCHWATCH_HOST=127.0.0.1
@@ -51,6 +51,18 @@ PATCHWATCH_HOST=127.0.0.1
 In live mode, the service will not call Bright Data during startup. The first `Run healthy collector` action creates the baseline from the live output. The degradation demo is intentionally disabled outside fixture mode.
 
 `GET /api/health` returns HTTP 503 when live mode is selected without a collector ID, which makes it suitable for a deployment health check.
+
+The collector contract is eight raw fields: `zdi_id`, `title`, `vendor_product`, `cve`, `cvss_score`, `published_date`, `updated_date`, and `product_page_url`. A saved CLI response can be checked before it is used by the app:
+
+```bash
+brightdata scraper run c_your_collector_id \
+  https://www.zerodayinitiative.com/advisories/published/2026/ \
+  --json --pretty --timeout 900 \
+  -o /tmp/patchwatch-collector.json
+npm run collector:validate -- /tmp/patchwatch-collector.json
+```
+
+The validator checks the response envelope, contract fields, normalized types, coverage, duplicates, and empty-result failures. It exits non-zero when the result is not safe to use as a baseline.
 
 ## Run with Docker
 
