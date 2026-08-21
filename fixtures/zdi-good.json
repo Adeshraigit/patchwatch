@@ -1,0 +1,82 @@
+[
+  {
+    "zdi_id": "ZDI-26-584",
+    "title": "dnsmasq DNSSEC NSEC/NSEC3 Type Bitmap Processing Infinite Loop Denial-of-Service Vulnerability",
+    "vendor_product": "dnsmasq",
+    "cve": "CVE-2026-4890",
+    "cvss_score": 7.5,
+    "published_date": "2026-08-13",
+    "updated_date": "2026-08-13",
+    "product_page_url": "https://www.zerodayinitiative.com/advisories/ZDI-26-584/"
+  },
+  {
+    "zdi_id": "ZDI-26-583",
+    "title": "Clam AntiVirus 7z Archive Parsing Integer Overflow Remote Code Execution Vulnerability",
+    "vendor_product": "Clam AntiVirus",
+    "cve": "CVE-2026-20215",
+    "cvss_score": 8.4,
+    "published_date": "2026-08-13",
+    "updated_date": "2026-08-13",
+    "product_page_url": "https://www.zerodayinitiative.com/advisories/ZDI-26-583/"
+  },
+  {
+    "zdi_id": "ZDI-26-582",
+    "title": "Cisco Identity Services Engine PatchUpdateListener Directory Traversal Information Disclosure Vulnerability",
+    "vendor_product": "Cisco",
+    "cve": "CVE-2026-20148",
+    "cvss_score": 4.9,
+    "published_date": "2026-08-13",
+    "updated_date": "2026-08-13",
+    "product_page_url": "https://www.zerodayinitiative.com/advisories/ZDI-26-582/"
+  },
+  {
+    "zdi_id": "ZDI-26-581",
+    "title": "Cisco Identity Services Engine invokeScript Command Injection Remote Code Execution Vulnerability",
+    "vendor_product": "Cisco",
+    "cve": "CVE-2026-20147",
+    "cvss_score": 7.2,
+    "published_date": "2026-08-13",
+    "updated_date": "2026-08-13",
+    "product_page_url": "https://www.zerodayinitiative.com/advisories/ZDI-26-581/"
+  },
+  {
+    "zdi_id": "ZDI-26-580",
+    "title": "Cisco Identity Services Engine Missing Authentication for Critical Function Information Disclosure Vulnerability",
+    "vendor_product": "Cisco",
+    "cve": "CVE-2026-20190",
+    "cvss_score": 7.5,
+    "published_date": "2026-08-13",
+    "updated_date": "2026-08-13",
+    "product_page_url": "https://www.zerodayinitiative.com/advisories/ZDI-26-580/"
+  },
+  {
+    "zdi_id": "ZDI-26-579",
+    "title": "Cisco Identity Services Engine zipFiles Directory Traversal Remote Code Execution Vulnerability",
+    "vendor_product": "Cisco",
+    "cve": "CVE-2026-20181",
+    "cvss_score": 7.2,
+    "published_date": "2026-08-13",
+    "updated_date": "2026-08-13",
+    "product_page_url": "https://www.zerodayinitiative.com/advisories/ZDI-26-579/"
+  },
+  {
+    "zdi_id": "ZDI-26-578",
+    "title": "NGINX HTTP Dav Module Alias Directive Integer Underflow Remote Code Execution Vulnerability",
+    "vendor_product": "NGINX",
+    "cve": "CVE-2026-27654",
+    "cvss_score": 8.1,
+    "published_date": "2026-08-13",
+    "updated_date": "2026-08-13",
+    "product_page_url": "https://www.zerodayinitiative.com/advisories/ZDI-26-578/"
+  },
+  {
+    "zdi_id": "ZDI-26-523",
+    "title": "Hugging Face PyTorch Image Models checkpoint Deserialization of Untrusted Data Remote Code Execution Vulnerability",
+    "vendor_product": "Hugging Face",
+    "cve": "CVE-2026-15679",
+    "cvss_score": 7.8,
+    "published_date": "2026-07-30",
+    "updated_date": "2026-07-30",
+    "product_page_url": "https://www.zerodayinitiative.com/advisories/ZDI-26-523/"
+  }
+]

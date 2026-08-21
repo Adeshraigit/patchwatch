@@ -1,0 +1,12 @@
+{
+  "name": "patchwatch-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local MVP for validating and monitoring a self-healing security-advisory collector.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "check": "node --check server.mjs && node --check public/app.js && node --check src/patchwatch.mjs"
+  }
+}

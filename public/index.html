@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0d16" />
+    <meta name="description" content="PatchWatch validates and heals security-advisory collectors." />
+    <title>PatchWatch — Collector health</title>
+    <link rel="stylesheet" href="/public/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div>
+            <div class="brand-name">patchwatch</div>
+            <div class="brand-caption">autonomous data reliability</div>
+          </div>
+        </div>
+
+        <nav class="side-nav" aria-label="Primary navigation">
+          <a class="nav-item active" href="#overview"><span class="nav-icon">◈</span>Overview</a>
+          <a class="nav-item" href="#coverage"><span class="nav-icon">⌁</span>Collector health</a>
+          <a class="nav-item" href="#changes"><span class="nav-icon">↗</span>Advisory changes</a>
+          <a class="nav-item" href="#healing"><span class="nav-icon">⟳</span>Healing runs</a>
+          <a class="nav-item" href="#history"><span class="nav-icon">▤</span>Run history</a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="mini-label">Environment</div>
+          <div class="environment-pill" id="environmentPill"><span class="pulse-dot"></span>Local demo</div>
+          <div class="sidebar-note" id="sidebarNote">Fixture mode is active. Configure PATCHWATCH_COLLECTOR_ID to use the live Bright Data path.</div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong>PatchWatch</strong></div>
+          <div class="topbar-actions"><span class="live-chip"><span class="pulse-dot"></span>System nominal</span><button class="avatar" aria-label="Account">S</button></div>
+        </header>
+
+        <section class="hero-section">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span>COLLECTOR #1 / ZDI ADVISORIES 2026</div>
+            <h1>Security data that <em>heals itself.</em></h1>
+            <p class="hero-description">PatchWatch checks every collector run for schema drift, missing fields, and broken links — then prepares a bounded recovery path before bad data reaches your product.</p>
+            <div class="hero-actions">
+              <button class="button button-primary" data-action="healthy"><span>▶</span> Run healthy collector</button>
+              <button class="button button-secondary" data-action="degraded"><span>◇</span> Simulate degradation</button>
+            </div>
+            <div class="collector-meta"><span class="collector-status" id="collectorStatus"><span class="pulse-dot"></span>Collector connected</span><span class="meta-divider"></span><span id="sourceLabel">Source: ZDI Published Advisories 2026 fixture</span></div>
+          </div>
+          <div class="hero-visual" aria-label="Pipeline visualization">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="visual-core"><div class="core-ring"><span>PW</span></div><small>SELF-HEALING<br />PIPELINE</small></div>
+            <div class="orbit-node node-top"><span class="node-dot cyan"></span>collector</div>
+            <div class="orbit-node node-right"><span class="node-dot violet"></span>validator</div>
+            <div class="orbit-node node-bottom"><span class="node-dot green"></span>recovered</div>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Collector summary">
+          <article class="stat-card accent-green"><div class="stat-top"><span class="stat-label">Current status</span><span class="stat-icon">●</span></div><div class="stat-value" id="statStatus">Healthy</div><div class="stat-foot" id="statStatusFoot">No quality issues detected</div></article>
+          <article class="stat-card accent-cyan"><div class="stat-top"><span class="stat-label">Advisories observed</span><span class="stat-icon">#</span></div><div class="stat-value" id="statRecords">—</div><div class="stat-foot" id="statRecordsFoot">Compared with baseline</div></article>
+          <article class="stat-card accent-violet"><div class="stat-top"><span class="stat-label">Quality score</span><span class="stat-icon">✦</span></div><div class="stat-value" id="statScore">—</div><div class="stat-foot" id="statScoreFoot">Weighted schema confidence</div></article>
+          <article class="stat-card accent-amber"><div class="stat-top"><span class="stat-label">Last run</span><span class="stat-icon">◷</span></div><div class="stat-value stat-value-small" id="statLastRun">—</div><div class="stat-foot" id="statLastRunFoot">Fixture loaded</div></article>
+        </section>
+
+        <section class="dashboard-grid" id="coverage">
+          <article class="panel coverage-panel">
+            <div class="panel-heading"><div><div class="eyebrow">VALIDATION CONTRACT</div><h2>Schema coverage</h2></div><span class="panel-badge" id="coverageBadge">BASELINE</span></div>
+            <p class="panel-description">Required fields are compared with the known-good run before the data is accepted downstream.</p>
+            <div class="coverage-table-wrap"><table><thead><tr><th>Field</th><th>Current</th><th>Baseline</th><th>Signal</th></tr></thead><tbody id="coverageRows"></tbody></table></div>
+            <div class="validation-note" id="validationNote"></div>
+          </article>
+
+          <article class="panel health-panel">
+            <div class="panel-heading"><div><div class="eyebrow">RUN DECISION</div><h2>Collector health</h2></div><span class="run-id" id="runId">RUN —</span></div>
+            <div class="health-hero"><div class="health-orb" id="healthOrb"><div class="health-orb-inner"><strong id="healthScore">—</strong><span>quality</span></div></div><div class="health-copy"><span class="status-label" id="healthStatus">Loading</span><p id="healthSummary">Loading the known-good ZDI fixture.</p><button class="button button-heal" data-action="heal" id="healButton">⟳ Heal &amp; re-run</button></div></div>
+            <div class="decision-list" id="decisionList"></div>
+          </article>
+        </section>
+
+        <section class="lower-grid" id="changes">
+          <article class="panel activity-panel" id="healing">
+            <div class="panel-heading"><div><div class="eyebrow">OBSERVABILITY</div><h2>Healing timeline</h2></div><span class="live-chip small"><span class="pulse-dot"></span>Live</span></div>
+            <div class="activity-list" id="activityList"></div>
+          </article>
+
+          <article class="panel changes-panel">
+            <div class="panel-heading"><div><div class="eyebrow">DATA DELTA</div><h2>Advisory changes</h2></div><span class="change-count" id="changeCount">0 changes</span></div>
+            <div class="change-list" id="changeList"></div>
+          </article>
+        </section>
+
+        <section class="panel pipeline-panel">
+          <div class="panel-heading"><div><div class="eyebrow">RECOVERY CONTRACT</div><h2>From scrape to trusted data</h2></div><span class="panel-badge violet">BOUNDED AUTOMATION</span></div>
+          <div class="pipeline-steps"><div class="pipeline-step done"><span>01</span><strong>Collect</strong><small>Bright Data</small></div><div class="pipeline-connector"></div><div class="pipeline-step done"><span>02</span><strong>Validate</strong><small>Schema + quality</small></div><div class="pipeline-connector"></div><div class="pipeline-step active"><span>03</span><strong>Diagnose</strong><small>Reason codes</small></div><div class="pipeline-connector"></div><div class="pipeline-step"><span>04</span><strong>Heal</strong><small>Prompt + rerun</small></div><div class="pipeline-connector"></div><div class="pipeline-step"><span>05</span><strong>Publish</strong><small>Trusted records</small></div></div>
+          <div class="heal-prompt-wrap" id="healPromptWrap" hidden><div class="prompt-label">Generated recovery prompt</div><pre id="healPrompt"></pre></div>
+        </section>
+
+        <section class="panel history-panel" id="history">
+          <div class="panel-heading"><div><div class="eyebrow">PERSISTED RUNS</div><h2>Run history</h2></div><span class="panel-badge violet">LAST 20 RUNS</span></div>
+          <div class="history-table-wrap"><table><thead><tr><th>Run</th><th>Completed</th><th>Trigger</th><th>Status</th><th>Score</th><th>Records</th></tr></thead><tbody id="runHistoryRows"></tbody></table></div>
+        </section>
+
+        <footer class="page-footer"><span>PatchWatch MVP · local fixture mode</span><span>Built for the Scrape-Verse concept</span></footer>
+      </main>
+    </div>
+    <script type="module" src="/public/app.js"></script>
+  </body>
+</html>
