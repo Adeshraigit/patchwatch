@@ -9,17 +9,28 @@ const defaultFixturePath = fileURLToPath(new URL("../fixtures/zdi-good.json", im
 
 export const DEFAULT_TARGET_URL = "https://www.zerodayinitiative.com/advisories/published/2026/";
 
+function numberFromEnv(value, fallback, { minimum = 0, integer = false } = {}) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < minimum) return fallback;
+  return integer ? Math.floor(parsed) : parsed;
+}
+
 export function getCollectorConfig(env = process.env) {
   const collectorId = env.PATCHWATCH_COLLECTOR_ID || null;
+  const requestedMode = env.PATCHWATCH_MODE || (collectorId ? "brightdata" : "fixture");
+  if (!["fixture", "brightdata"].includes(requestedMode)) {
+    throw new Error("PATCHWATCH_MODE must be either fixture or brightdata.");
+  }
+
   return {
-    mode: env.PATCHWATCH_MODE || (collectorId ? "brightdata" : "fixture"),
+    mode: requestedMode,
     collectorId,
     targetUrl: env.PATCHWATCH_TARGET_URL || DEFAULT_TARGET_URL,
     binary: env.PATCHWATCH_BRIGHTDATA_BIN || "brightdata",
-    timeoutMs: Number(env.PATCHWATCH_COLLECTOR_TIMEOUT_MS || 120000),
+    timeoutMs: numberFromEnv(env.PATCHWATCH_COLLECTOR_TIMEOUT_MS || 120000, 120000, { minimum: 1000, integer: true }),
     fixturePath: env.PATCHWATCH_FIXTURE_PATH || defaultFixturePath,
-    intervalMinutes: Number(env.PATCHWATCH_INTERVAL_MINUTES || 0),
-    maxHealAttempts: Number(env.PATCHWATCH_MAX_HEAL_ATTEMPTS || 2),
+    intervalMinutes: numberFromEnv(env.PATCHWATCH_INTERVAL_MINUTES || 0, 0),
+    maxHealAttempts: numberFromEnv(env.PATCHWATCH_MAX_HEAL_ATTEMPTS || 2, 2, { minimum: 1, integer: true }),
   };
 }
 

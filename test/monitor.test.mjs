@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { createCollector, getCollectorConfig } from "../src/collector.mjs";
+import { createCollector, describeCollector, getCollectorConfig } from "../src/collector.mjs";
 import { PatchWatchMonitor } from "../src/monitor.mjs";
 import { JsonStore } from "../src/store.mjs";
 
@@ -62,4 +62,24 @@ test("collector configuration switches to live mode only when an ID is supplied"
   assert.equal(liveConfig.mode, "brightdata");
   assert.equal(liveConfig.collectorId, "c_test");
   assert.equal(liveConfig.targetUrl, "https://example.test/advisories");
+});
+
+test("collector configuration clamps unsafe numeric settings", () => {
+  const config = getCollectorConfig({
+    PATCHWATCH_INTERVAL_MINUTES: "-1",
+    PATCHWATCH_MAX_HEAL_ATTEMPTS: "0.8",
+    PATCHWATCH_COLLECTOR_TIMEOUT_MS: "not-a-number",
+  });
+  assert.equal(config.intervalMinutes, 0);
+  assert.equal(config.maxHealAttempts, 2);
+  assert.equal(config.timeoutMs, 120000);
+});
+
+test("live mode reports when the collector ID is missing", () => {
+  const config = getCollectorConfig({ PATCHWATCH_MODE: "brightdata" });
+  assert.equal(describeCollector(config).configured, false);
+});
+
+test("unknown collector modes fail with a useful configuration error", () => {
+  assert.throws(() => getCollectorConfig({ PATCHWATCH_MODE: "unknown" }), /PATCHWATCH_MODE/);
 });

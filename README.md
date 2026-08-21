@@ -14,6 +14,8 @@ npm start
 
 Open <http://127.0.0.1:4173>.
 
+Copy `.env.example` to `.env` when you want to keep local settings in one place. `.env` is ignored by Git.
+
 The server creates `data/patchwatch-store.json` on first start. It stores the baseline, run history, accepted run, validation results, and event timeline. The `data/` directory is ignored by Git.
 
 ## Dashboard demo
@@ -43,9 +45,28 @@ PATCHWATCH_BRIGHTDATA_BIN=brightdata
 PATCHWATCH_COLLECTOR_TIMEOUT_MS=120000
 PATCHWATCH_PORT=4173
 PATCHWATCH_DATA_FILE=/absolute/path/to/patchwatch-store.json
+PATCHWATCH_HOST=127.0.0.1
 ```
 
 In live mode, the service will not call Bright Data during startup. The first `Run healthy collector` action creates the baseline from the live output. The degradation demo is intentionally disabled outside fixture mode.
+
+`GET /api/health` returns HTTP 503 when live mode is selected without a collector ID, which makes it suitable for a deployment health check.
+
+## Run with Docker
+
+Build and run the deployable image with a persistent data volume:
+
+```bash
+docker build -t patchwatch .
+docker run --rm --name patchwatch \
+  --env-file .env \
+  -e PATCHWATCH_HOST=0.0.0.0 \
+  -p 4173:4173 \
+  -v patchwatch-data:/app/data \
+  patchwatch
+```
+
+For a live deployment, set `PATCHWATCH_MODE=brightdata`, provide `PATCHWATCH_COLLECTOR_ID`, and keep the Bright Data CLI available in the runtime image or replace the adapter with the host's supported integration.
 
 ## API
 
@@ -82,6 +103,6 @@ Core modules:
 - `src/collector.mjs` — fixture and Bright Data CLI collection modes.
 - `src/store.mjs` — atomic JSON persistence and public state projection.
 - `src/monitor.mjs` — run orchestration, accepted-run protection, healing, and events.
-- `server.mjs` — static dashboard, API, and optional scheduler.
+- `server.mjs` — static dashboard, API, optional scheduler, health check, and graceful shutdown.
 
 The next production hardening steps are authenticated deployment, a real database for large collector outputs, alert delivery, and a sandboxed Bright Data healing operation with versioning and rollback.

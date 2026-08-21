@@ -7,7 +7,9 @@ import { PatchWatchMonitor } from "./src/monitor.mjs";
 import { JsonStore } from "./src/store.mjs";
 
 const projectRoot = fileURLToPath(new URL(".", import.meta.url));
-const port = Number(process.env.PATCHWATCH_PORT || 4173);
+const requestedPort = Number(process.env.PATCHWATCH_PORT || 4173);
+const port = Number.isInteger(requestedPort) && requestedPort >= 0 && requestedPort <= 65535 ? requestedPort : 4173;
+const host = process.env.PATCHWATCH_HOST || "127.0.0.1";
 const config = getCollectorConfig();
 const dataFile = process.env.PATCHWATCH_DATA_FILE || join(projectRoot, "data", "patchwatch-store.json");
 const store = new JsonStore(dataFile, config);
@@ -26,6 +28,14 @@ const contentTypes = {
   ".svg": "image/svg+xml",
 };
 
+const securityHeaders = {
+  "cache-control": "no-store",
+  "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+  "referrer-policy": "no-referrer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+};
+
 function resolveRequestPath(requestUrl) {
   const pathname = decodeURIComponent(new URL(requestUrl, "http://localhost").pathname);
   const requested = pathname === "/" ? "/public/index.html" : pathname;
@@ -38,7 +48,7 @@ function resolveRequestPath(requestUrl) {
 
 function sendJson(response, status, payload) {
   response.writeHead(status, {
-    "cache-control": "no-store",
+    ...securityHeaders,
     "content-type": "application/json; charset=utf-8",
   });
   response.end(`${JSON.stringify(payload)}\n`);
@@ -64,9 +74,12 @@ async function handleApi(request, response, url) {
 
   if (url.pathname === "/api/health" && request.method === "GET") {
     const state = await monitor.getState();
-    sendJson(response, 200, {
-      ok: true,
-      collector: describeCollector(config),
+    const collector = describeCollector(config);
+    const ready = collector.configured;
+    sendJson(response, ready ? 200 : 503, {
+      ok: ready,
+      ready,
+      collector,
       latestStatus: state.latest_run?.status || "NOT_RUN",
       persistedRuns: state.runs.length,
     });
@@ -130,12 +143,12 @@ const server = createServer(async (request, response) => {
     const stat = statSync(filePath);
     if (!stat.isFile()) throw new Error("Not a file");
     response.writeHead(200, {
-      "cache-control": "no-store",
+      ...securityHeaders,
       "content-type": contentTypes[extname(filePath)] || "application/octet-stream",
     });
     createReadStream(filePath).pipe(response);
   } catch (error) {
-    const status = error instanceof SyntaxError || error.message === "Request body is too large" ? 400 : 500;
+    const status = error instanceof SyntaxError || error.message?.startsWith("Request body is too large") ? 400 : 500;
     if (!response.headersSent) sendJson(response, status, { error: error.message || "Unexpected server error" });
     else response.end();
   }
@@ -143,7 +156,7 @@ const server = createServer(async (request, response) => {
 
 server.on("error", (error) => {
   if (error.code === "EADDRINUSE") {
-    console.error(`PatchWatch could not start because 127.0.0.1:${port} is already in use.`);
+    console.error(`PatchWatch could not start because ${host}:${port} is already in use.`);
     console.error(`Stop the existing server or run: PATCHWATCH_PORT=${port + 1} npm start`);
   } else {
     console.error("PatchWatch server error:", error);
@@ -164,11 +177,25 @@ async function start() {
     console.log(`PatchWatch scheduler enabled every ${config.intervalMinutes} minute(s).`);
   }
 
-  server.listen(port, "127.0.0.1", () => {
-    console.log(`PatchWatch running at http://127.0.0.1:${port}`);
+  server.listen(port, host, () => {
+    console.log(`PatchWatch listening on ${host}:${port}`);
     console.log(`Mode: ${config.mode}; persisted runs: ${initialState.runs.length}`);
   });
 }
+
+let shuttingDown = false;
+function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`Received ${signal}; shutting down PatchWatch.`);
+  server.close((error) => {
+    if (error) console.error("PatchWatch shutdown error:", error.message);
+    process.exitCode = error ? 1 : 0;
+  });
+}
+
+process.once("SIGINT", () => shutdown("SIGINT"));
+process.once("SIGTERM", () => shutdown("SIGTERM"));
 
 start().catch((error) => {
   console.error("PatchWatch could not initialize:", error);

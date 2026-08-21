@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
-    "check": "node --check server.mjs && node --check public/app.js && node --check src/patchwatch.mjs"
+    "check": "node --check server.mjs && node --check public/app.js && node --check src/collector.mjs && node --check src/monitor.mjs && node --check src/patchwatch.mjs && node --check src/store.mjs",
+    "verify": "npm test && npm run check"
   }
 }
