@@ -8,6 +8,7 @@ const execFileAsync = promisify(execFile);
 const defaultFixturePath = fileURLToPath(new URL("../fixtures/zdi-good.json", import.meta.url));
 
 export const DEFAULT_TARGET_URL = "https://www.zerodayinitiative.com/advisories/published/2026/";
+export const DEFAULT_COLLECTOR_TIMEOUT_MS = 15 * 60 * 1000;
 
 function numberFromEnv(value, fallback, { minimum = 0, integer = false } = {}) {
   const parsed = Number(value);
@@ -27,7 +28,11 @@ export function getCollectorConfig(env = process.env) {
     collectorId,
     targetUrl: env.PATCHWATCH_TARGET_URL || DEFAULT_TARGET_URL,
     binary: env.PATCHWATCH_BRIGHTDATA_BIN || "brightdata",
-    timeoutMs: numberFromEnv(env.PATCHWATCH_COLLECTOR_TIMEOUT_MS || 120000, 120000, { minimum: 1000, integer: true }),
+    timeoutMs: numberFromEnv(
+      env.PATCHWATCH_COLLECTOR_TIMEOUT_MS || DEFAULT_COLLECTOR_TIMEOUT_MS,
+      DEFAULT_COLLECTOR_TIMEOUT_MS,
+      { minimum: 1000, integer: true },
+    ),
     fixturePath: env.PATCHWATCH_FIXTURE_PATH || defaultFixturePath,
     intervalMinutes: numberFromEnv(env.PATCHWATCH_INTERVAL_MINUTES || 0, 0),
     maxHealAttempts: numberFromEnv(env.PATCHWATCH_MAX_HEAL_ATTEMPTS || 2, 2, { minimum: 1, integer: true }),
@@ -76,11 +81,32 @@ async function collectFromBrightData(config) {
     throw new Error("PATCHWATCH_COLLECTOR_ID is required when PATCHWATCH_MODE=brightdata.");
   }
 
-  const args = ["scraper", "run", config.collectorId, config.targetUrl, "--pretty"];
-  const { stdout, stderr } = await execFileAsync(config.binary, args, {
-    maxBuffer: 32 * 1024 * 1024,
-    timeout: config.timeoutMs,
-  });
+  const timeoutSeconds = Math.max(1, Math.ceil(config.timeoutMs / 1000));
+  const args = [
+    "scraper",
+    "run",
+    config.collectorId,
+    config.targetUrl,
+    "--json",
+    "--pretty",
+    "--timeout",
+    String(timeoutSeconds),
+  ];
+
+  let stdout;
+  let stderr;
+  try {
+    ({ stdout, stderr } = await execFileAsync(config.binary, args, {
+      maxBuffer: 32 * 1024 * 1024,
+      timeout: config.timeoutMs + 30_000,
+    }));
+  } catch (error) {
+    const detail = String(error.stderr || error.stdout || error.message || "").trim().slice(0, 500);
+    if (error.code === "ETIMEDOUT" || error.killed) {
+      throw new Error(`Bright Data collector timed out after ${config.timeoutMs}ms.${detail ? ` ${detail}` : ""}`);
+    }
+    throw new Error(`Bright Data collector failed.${detail ? ` ${detail}` : ""}`);
+  }
   const payload = parseCliJson(stdout);
   const records = parseBrightDataOutput(payload);
 

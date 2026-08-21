@@ -72,7 +72,7 @@ test("collector configuration clamps unsafe numeric settings", () => {
   });
   assert.equal(config.intervalMinutes, 0);
   assert.equal(config.maxHealAttempts, 2);
-  assert.equal(config.timeoutMs, 120000);
+  assert.equal(config.timeoutMs, 900000);
 });
 
 test("live mode reports when the collector ID is missing", () => {
